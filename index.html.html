@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>捷盟調度 APP</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+:root{
+--bg:#080c16;--c1:#0e1524;--c2:#152035;--c3:#1c2a48;--c4:#24365a;
+--bd:#1c2c48;--bd2:#2c4068;
+--g:#3adb78;--gd:#0c2a1e;--gg:rgba(58,219,120,.08);
+--y:#edaf28;--yd:#2a2408;
+--r:#ef5350;--rd:#2c1214;
+--b:#50a6ff;--bx:#142e4e;
+--p:#a86fff;--o:#ee8833;--c5:#44d4dc;
+--w:#e6ecf6;--w2:#8498b8;--w3:#4e6080;
+--R:14px;--R2:10px;--R3:20px;
+--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--bg);color:var(--w);min-height:100vh;overflow:hidden;overscroll-behavior:none}
+::-webkit-scrollbar{display:none}
+
+/* ===== SHELL ===== */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative}
+#header{padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:var(--c1);border-bottom:1px solid var(--bd);flex-shrink:0;z-index:50}
+#pages{flex:1;overflow:hidden;position:relative}
+.pg{position:absolute;inset:0;overflow-y:auto;padding:16px;padding-bottom:calc(72px + var(--safe-b) + 16px);display:none;-webkit-overflow-scrolling:touch}
+.pg.on{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#tabs{position:fixed;bottom:0;left:0;right:0;background:var(--c1);border-top:1px solid var(--bd);display:flex;padding-bottom:var(--safe-b);z-index:100}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;cursor:pointer;transition:.2s;position:relative;-webkit-user-select:none;user-select:none}
+.tab .ti{font-size:22px;margin-bottom:2px;transition:.2s}
+.tab .tl{font-size:9px;color:var(--w3);transition:.2s;font-weight:500}
+.tab.on .ti{transform:scale(1.1)}
+.tab.on .tl{color:var(--g);font-weight:700}
+.tab.on::after{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--g);border-radius:0 0 2px 2px}
+.tab .dot{position:absolute;top:6px;right:calc(50% - 16px);width:7px;height:7px;background:var(--r);border-radius:50%;border:1.5px solid var(--c1)}
+
+/* ===== HEADER ===== */
+.hd-row{display:flex;align-items:center;justify-content:space-between}
+.hd-brand{display:flex;align-items:center;gap:8px}
+.hd-ic{width:30px;height:30px;background:linear-gradient(140deg,var(--g),#18994a);border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+.hd-t{font-size:14px;font-weight:700}
+.hd-sub{font-size:9px;color:var(--w2)}
+.hd-live{display:flex;align-items:center;gap:4px;background:var(--rd);color:var(--r);padding:3px 10px;border-radius:14px;font-size:9px;font-weight:700;border:1px solid rgba(239,83,80,.15)}
+.hd-live i{width:5px;height:5px;background:var(--r);border-radius:50%;animation:bk .9s infinite}
+@keyframes bk{50%{opacity:.15}}
+
+/* ===== REUSABLE ===== */
+.card{background:var(--c2);border:1px solid var(--bd);border-radius:var(--R);overflow:hidden;margin-bottom:12px}
+.card-h{padding:12px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.card-h i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.i-g{background:var(--g)}.i-r{background:var(--r)}.i-b{background:var(--b)}.i-y{background:var(--y)}.i-p{background:var(--p)}
+.card-b{padding:14px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(28,44,72,.6);font-size:12px}
+.row:last-child{border:none}
+.row .k{color:var(--w2)}.row .v{font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mb10{margin-bottom:10px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+.sec{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.tag{font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700}
+.tg{background:var(--gd);color:var(--g)}.tr{background:var(--rd);color:var(--r)}.tb{background:var(--bx);color:var(--b)}.ty{background:var(--yd);color:var(--y)}
+.st{background:var(--c2);border:1px solid var(--bd);border-radius:var(--R2);padding:12px;text-align:center}
+.st .l{font-size:9px;color:var(--w3);margin-bottom:3px}.st .n{font-size:22px;font-weight:900}.st .s{font-size:9px;color:var(--w2);margin-top:1px}
+.n-g{color:var(--g)}.n-r{color:var(--r)}.n-y{color:var(--y)}.n-b{color:var(--b)}
+.chip{display:inline-block;padding:2px 8px;border-radius:8px;font-size:9px;font-weight:700}
+.cg{background:var(--gd);color:var(--g)}.cr{background:var(--rd);color:var(--r)}.cy{background:var(--yd);color:var(--y)}.cb2{background:var(--bx);color:var(--b)}
+.ri{background:var(--c1);border-radius:var(--R2);padding:10px}
+.ri .l{font-size:8px;color:var(--w3);margin-bottom:2px}.ri .v{font-size:13px;font-weight:700}
+.btn{width:100%;background:linear-gradient(135deg,var(--g),#18994a);color:#fff;border:none;padding:14px;font-size:14px;font-weight:700;border-radius:var(--R2);cursor:pointer;font-family:inherit;letter-spacing:.5px;transition:.2s;touch-action:manipulation}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn:disabled{background:var(--bd);opacity:.5;transform:none}
+.btn-b{background:linear-gradient(135deg,var(--b),#2a6ac8)!important}
+.bar-w{width:100%;height:6px;background:var(--bd);border-radius:3px;overflow:hidden}
+.bar-f{height:100%;border-radius:3px;transition:width 1s ease}
+
+/* ===== ALERT ===== */
+.alert{background:var(--c2);border:1px solid var(--r);border-radius:var(--R);overflow:hidden;margin-bottom:12px}
+.alert-h{background:linear-gradient(135deg,rgba(239,83,80,.1),transparent);padding:12px 14px;border-bottom:1px solid rgba(239,83,80,.1)}
+.alert-h h3{font-size:13px;color:var(--r);display:flex;align-items:center;gap:5px}
+.alert-h span{font-size:9px;color:var(--w3);display:block;margin-top:2px}
+.alert-b{padding:14px}
+
+/* ===== FLOW ===== */
+.flow{display:none}.flow.on{display:block}
+.fs{background:var(--c2);border:1px solid var(--bd);border-radius:var(--R2);padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;opacity:.15;transition:.4s}
+.fs.a{opacity:1;border-color:var(--b)}
+.fs.d{opacity:1;border-color:var(--g)}
+.fs .fi{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex-shrink:0;background:var(--c1)}
+.fs.a .fi{background:var(--bx)}.fs.d .fi{background:var(--gd)}
+.fs .ft{font-size:12px;font-weight:600}.fs .fd{font-size:9px;color:var(--w2)}
+.fs .fv{margin-left:auto;font-size:9px;font-weight:700;flex-shrink:0}
+.fs.a .fv{color:var(--b)}.fs.d .fv{color:var(--g)}
+
+/* ===== CONDITIONS ===== */
+.conds{display:none}.conds.on{display:grid}
+.cc{background:var(--c1);border:1px solid var(--bd);border-radius:var(--R2);padding:12px;text-align:center;opacity:.15;transition:.4s}
+.cc.ck{opacity:1;border-color:var(--y);animation:ckp .9s infinite}
+@keyframes ckp{50%{box-shadow:0 0 0 4px rgba(237,175,40,.05)}}
+.cc.ok{opacity:1;border-color:var(--g);background:var(--gd);animation:none}
+.cc .ci{font-size:20px;margin-bottom:2px}.cc .ct{font-size:10px;font-weight:700}.cc .cd{font-size:8px;color:var(--w2);line-height:1.4;margin-top:1px}
+.cc .cv{font-size:9px;font-weight:700;margin-top:4px;display:none;color:var(--g)}
+.cc.ok .cv{display:block}
+
+/* ===== RESULT ===== */
+.rp{display:none;background:var(--c2);border:1px solid var(--g);border-radius:var(--R);overflow:hidden;margin-bottom:12px}
+.rp.on{display:block;animation:fadeIn .4s ease}
+.rp-h{background:var(--gd);padding:12px 14px;border-bottom:1px solid rgba(58,219,120,.1);font-size:13px;font-weight:700;color:var(--g);display:flex;align-items:center;gap:6px}
+.rp-b{padding:14px}
+.rte{background:var(--c1);border-radius:var(--R2);padding:12px}
+.rte h4{font-size:10px;color:var(--w3);margin-bottom:6px}
+.rte-old{color:var(--w3);font-size:11px;text-decoration:line-through;margin-bottom:4px}
+.rte-new{color:var(--g);font-size:12px;font-weight:700;line-height:1.7}
+
+/* NOTIFY */
+.nc{background:var(--c1);border:1px solid var(--bd);border-radius:var(--R2);padding:10px;text-align:center;opacity:.15;transition:.4s}
+.nc.a2{opacity:1;border-color:var(--y)}.nc.d2{opacity:1;border-color:var(--g);background:var(--gd)}
+.nc .ni{font-size:16px;margin-bottom:2px}.nc .nt{font-size:10px;font-weight:700}.nc .nd{font-size:8px;color:var(--w2)}
+
+/* ===== DRIVER ===== */
+.drv{display:none;background:var(--c2);border:1px solid var(--b);border-radius:var(--R);overflow:hidden;margin-bottom:12px}
+.drv.on{display:block;animation:fadeIn .4s ease}
+.drv-h{background:var(--bx);padding:12px 14px;border-bottom:1px solid rgba(80,166,255,.1);font-size:12px;font-weight:700;color:var(--b);display:flex;align-items:center;gap:6px}
+.drv-b{padding:14px}
+.drv-rte{background:var(--c1);border-radius:var(--R2);padding:14px;margin-bottom:12px}
+.ps{display:flex;align-items:flex-start;gap:10px;position:relative;padding-bottom:14px}
+.ps:last-child{padding-bottom:0}
+.ps::before{content:'';position:absolute;left:12px;top:26px;width:1.5px;height:calc(100% - 18px);background:var(--bd)}
+.ps:last-child::before{display:none}
+.pd{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;border:2px solid var(--g);background:var(--gd);z-index:1;flex-shrink:0}
+.pi .nm{font-size:12px;font-weight:700}.pi .ds{font-size:10px;color:var(--w2)}.pi .tm{font-size:10px;color:var(--o)}
+.da{flex:1;padding:13px;border-radius:var(--R2);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;border:none;transition:.2s;touch-action:manipulation}
+.da.yes{background:var(--g);color:#fff}.da:active{transform:scale(.97)}
+.da.no{background:var(--c1);color:var(--w3);border:1px solid var(--bd)}
+
+/* FINAL */
+.fin{display:none;background:var(--c2);border:1px solid var(--g);border-radius:var(--R);padding:24px 16px;text-align:center;margin-bottom:12px}
+.fin.on{display:block;animation:fadeIn .5s ease}
+.fin h2{font-size:18px;color:var(--g);margin-bottom:4px}
+.fin>p{color:var(--w2);font-size:11px;margin-bottom:16px}
+.fsc{background:var(--c1);border-radius:var(--R2);padding:14px 16px;flex:1;min-width:0}
+.fsc .fn{font-size:24px;font-weight:900;color:var(--g)}.fsc .fl{font-size:9px;color:var(--w2);margin-top:1px}
+
+/* PBAR */
+.pbar{height:3px;background:var(--bd);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.pbar span{display:block;height:100%;background:var(--g);border-radius:2px;transition:width .5s;width:0}
+
+/* ===== DC CARD ===== */
+.dc{background:var(--c2);border:1px solid var(--bd);border-radius:var(--R);padding:14px;margin-bottom:10px;position:relative}
+.dc-n{font-size:14px;font-weight:700;margin-bottom:1px}.dc-loc{font-size:10px;color:var(--w2);margin-bottom:8px}
+.dc-bg{position:absolute;top:12px;right:12px;padding:2px 8px;border-radius:8px;font-size:9px;font-weight:700}
+.dc-si{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dc-si>div{background:var(--c1);border-radius:6px;padding:6px 8px;font-size:11px}
+.dc-si>div span{display:block;font-size:8px;color:var(--w3);margin-bottom:1px}
+
+/* YOLO */
+.ym{margin-bottom:10px}
+.ym-l{display:flex;justify-content:space-between;font-size:10px;color:var(--w2);margin-bottom:4px}
+.ym-l b{font-weight:700}
+
+/* COST */
+.cost-card{background:var(--c2);border-radius:var(--R);padding:18px;text-align:center;margin-bottom:10px}
+.cost-card h3{font-size:12px;color:var(--w2);margin-bottom:8px}
+.cost-card .price{font-size:28px;font-weight:900;margin-bottom:2px}
+.cost-card .sub{font-size:10px;color:var(--w2);margin-bottom:10px}
+.cost-card .detail{font-size:10px;color:var(--w3);line-height:1.8;text-align:left}
+
+/* TABLE MOBILE */
+.m-list{display:flex;flex-direction:column;gap:8px}
+.m-item{background:var(--c2);border:1px solid var(--bd);border-radius:var(--R2);padding:12px;display:flex;align-items:center;gap:10px}
+.m-item .m-ic{width:38px;height:38px;background:var(--c3);border-radius:10px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.m-info{flex:1;min-width:0}
+.m-info .m-t{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-info .m-d{font-size:10px;color:var(--w2)}
+.m-right{text-align:right;flex-shrink:0}
+.m-right .m-v{font-size:12px;font-weight:700}.m-right .m-s{font-size:9px;color:var(--w2)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div id="header">
+  <div class="hd-row">
+    <div class="hd-brand">
+      <div class="hd-ic">捷</div>
+      <div><div class="hd-t" id="hTitle">即時調度</div><div class="hd-sub">捷盟動態調度平台</div></div>
+    </div>
+    <div class="hd-live"><i></i>即時連線中</div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="pages">
+
+<!-- ========== TAB 1: 調度 ========== -->
+<div class="pg on" id="pg-dispatch">
+<div class="pbar mb10"><span id="pb"></span></div>
+
+<div class="g2 mb12">
+  <div class="st"><div class="l">在線車輛</div><div class="n n-g">47</div><div class="s">常溫32/低溫15</div></div>
+  <div class="st"><div class="l">待處理</div><div class="n n-r" id="ps">1</div><div class="s">蘆竹DC緊急</div></div>
+</div>
+
+<div class="alert mb12">
+  <div class="alert-h"><h3>🔴 緊急調貨 — 庫存失衡</h3><span>2026/01/18 14:30</span></div>
+  <div class="alert-b">
+    <div class="g2 mb10">
+      <div class="ri"><div class="l">需求DC</div><div class="v n-r">蘆竹DC</div></div>
+      <div class="ri"><div class="l">供給DC</div><div class="v n-g">中壢/苗栗</div></div>
+    </div>
+    <div class="g3">
+      <div class="ri"><div class="l">品項</div><div class="v">禮盒×68</div></div>
+      <div class="ri"><div class="l">時限</div><div class="v n-y">16:00</div></div>
+      <div class="ri"><div class="l">緊急度</div><div class="v n-r">🔴最高</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA -->
+<div class="card mb12">
+  <div class="card-h"><i class="i-b"></i>車輛即時資料</div>
+  <div class="card-b">
+    <div class="row"><span class="k">候選車輛</span><span class="v">TY-0387 苗栗DC</span></div>
+    <div class="row"><span class="k">YOLO裝載率</span><span class="v n-g">42%（剩餘4板）</span></div>
+    <div class="row"><span class="k">車廂</span><span class="v">常溫 / 正常</span></div>
+    <div class="row"><span class="k">路況</span><span class="v n-y">國1中壢段稍壅</span></div>
+  </div>
+</div>
+
+<button class="btn mb12" id="mb" onclick="runMatch()">🔍 啟動 AI 智慧媒合</button>
+
+<!-- FLOW -->
+<div class="flow mb12" id="fl">
+  <div class="fs" id="f1"><div class="fi">📡</div><div><div class="ft">掃描車輛</div><div class="fd">GPS/車廂/健康</div></div><div class="fv">等待</div></div>
+  <div class="fs" id="f2"><div class="fi">📦</div><div><div class="ft">YOLO容積判定</div><div class="fd">剩餘>需求+安全係數</div></div><div class="fv">等待</div></div>
+  <div class="fs" id="f3"><div class="fi">⏱️</div><div><div class="ft">時間判定</div><div class="fd">路況計算抵達時效</div></div><div class="fv">等待</div></div>
+  <div class="fs" id="f4"><div class="fi">🧠</div><div><div class="ft">綜合條件判定</div><div class="fd">空間×時效×路徑×成本</div></div><div class="fv">等待</div></div>
+</div>
+
+<!-- CONDITIONS -->
+<div class="conds g2 mb12" id="cn">
+  <div class="cc" id="c1"><div class="ci">📐</div><div class="ct">空間足夠？</div><div class="cd">剩餘≥所需</div><div class="cv">✓ 4板≥3板</div></div>
+  <div class="cc" id="c2"><div class="ci">⏰</div><div class="ct">時效符合？</div><div class="cd">最晚前送達</div><div class="cv">✓ 15:20到</div></div>
+  <div class="cc" id="c3"><div class="ci">🗺️</div><div class="ct">路徑合理？</div><div class="cd">偏離＜30min</div><div class="cv">✓ +22min</div></div>
+  <div class="cc" id="c4"><div class="ci">💰</div><div class="ct">成本效益？</div><div class="cd">插單＜專車</div><div class="cv">✓ 省67%</div></div>
+</div>
+
+<!-- RESULT -->
+<div class="rp mb12" id="rp">
+  <div class="rp-h">✅ 媒合成功</div>
+  <div class="rp-b">
+    <div class="g2 mb10">
+      <div class="ri"><div class="l">車輛</div><div class="v">TY-0387</div></div>
+      <div class="ri"><div class="l">司機</div><div class="v">陳志偉</div></div>
+      <div class="ri"><div class="l">裝載率</div><div class="v n-g">42%→89%</div></div>
+      <div class="ri"><div class="l">節省</div><div class="v n-g">$4,200</div></div>
+    </div>
+    <div class="rte mb12">
+      <h4>🗺️ 更新路線</h4>
+      <div class="rte-old">苗栗→蘆竹→苗栗(空車)</div>
+      <div class="rte-new">苗栗→中壢(裝)→蘆竹(卸)→三峽(裝)→苗栗</div>
+    </div>
+    <div class="g2 mb12" id="ng">
+      <div class="nc" id="n1"><div class="ni">🏭</div><div class="nt">出貨DC</div><div class="nd">通知備貨</div></div>
+      <div class="nc" id="n2"><div class="ni">📦</div><div class="nt">收貨DC</div><div class="nd">預計到貨</div></div>
+      <div class="nc" id="n3"><div class="ni">🔄</div><div class="nt">更新路線</div><div class="nd">多點路線</div></div>
+      <div class="nc" id="n4"><div class="ni">✅</div><div class="nt">DC確認</div><div class="nd">雙方確認</div></div>
+    </div>
+    <button class="btn btn-b" id="pb2" onclick="pushDrv()">📱 下發任務給司機</button>
+  </div>
+</div>
+
+<!-- DRIVER -->
+<div class="drv mb12" id="dp">
+  <div class="drv-h">📱 司機APP — 陳志偉</div>
+  <div class="drv-b">
+    <div style="background:var(--yd);border:1px solid rgba(237,175,40,.15);border-radius:var(--R2);padding:10px;margin-bottom:12px;font-size:11px;color:var(--y)">🔔 <b>新任務</b>：路線更新，請確認</div>
+    <div class="drv-rte">
+      <div class="ps"><div class="pd">1</div><div class="pi"><div class="nm">📍 苗栗DC 出發</div><div class="tm">10:00</div></div></div>
+      <div class="ps"><div class="pd">2</div><div class="pi"><div class="nm">📦 中壢DC 裝貨</div><div class="ds">禮盒45+苗栗23箱</div><div class="tm">10:48</div></div></div>
+      <div class="ps"><div class="pd">3</div><div class="pi"><div class="nm">🏭 蘆竹DC 卸貨</div><div class="ds">送達68箱</div><div class="tm">11:10</div></div></div>
+      <div class="ps"><div class="pd">4</div><div class="pi"><div class="nm">📦 三峽DC 裝貨</div><div class="ds">鮮食箱20箱</div><div class="tm">11:45</div></div></div>
+      <div class="ps"><div class="pd">5</div><div class="pi"><div class="nm">🏠 苗栗DC 返回</div><div class="tm">12:43</div></div></div>
+    </div>
+    <div class="g2 mb12">
+      <div class="ri"><div class="l">總里程</div><div class="v">190km</div></div>
+      <div class="ri"><div class="l">補貼</div><div class="v n-g">$850</div></div>
+    </div>
+    <div style="display:flex;gap:8px" id="da">
+      <button class="da yes" onclick="acceptT()">✓ 接受任務</button>
+      <button class="da no">✗ 拒絕</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="fin mb12" id="fp">
+  <div style="font-size:38px;margin-bottom:6px">✅</div>
+  <h2>調度完成！</h2>
+  <p>任務/路線/到達時間 已同步</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+    <div class="fsc"><div class="fn">3→1</div><div class="fl">車輛數</div></div>
+    <div class="fsc"><div class="fn">67%</div><div class="fl">成本省</div></div>
+    <div class="fsc"><div class="fn">89%</div><div class="fl">裝載率</div></div>
+    <div class="fsc"><div class="fn">0</div><div class="fl">空車</div></div>
+  </div>
+  <button class="btn" onclick="resetD()" style="background:var(--c3);font-size:12px;padding:10px">🔄 重新模擬</button>
+</div>
+</div>
+
+<!-- ========== TAB 2: 車輛 ========== -->
+<div class="pg" id="pg-truck">
+<div class="sec">🚛 車輛監控 <span class="tag tg">47在線</span></div>
+<div class="g2 mb12">
+  <div class="st"><div class="l">任務中</div><div class="n n-g">38</div></div>
+  <div class="st"><div class="l">待命</div><div class="n n-y">9</div></div>
+</div>
+<div class="m-list">
+  <div class="m-item"><div class="m-ic">🚛</div><div class="m-info"><div class="m-t">TY-0387 陳志偉</div><div class="m-d">3.5噸常溫 ・ 苗栗DC</div></div><div class="m-right"><div class="m-v n-g">待命</div><div class="m-s">裝載 42%</div></div></div>
+  <div class="m-item"><div class="m-ic">🚛</div><div class="m-info"><div class="m-t">TY-1102 林建宏</div><div class="m-d">3.5噸低溫 ・ 國1中壢</div></div><div class="m-right"><div class="m-v n-b">行駛中</div><div class="m-s">裝載 78%</div></div></div>
+  <div class="m-item"><div class="m-ic">🚛</div><div class="m-info"><div class="m-t">TY-0856 王志明</div><div class="m-d">5噸常溫 ・ 三峽DC</div></div><div class="m-right"><div class="m-v n-g">待命</div><div class="m-s">裝載 25%</div></div></div>
+  <div class="m-item"><div class="m-ic">🚛</div><div class="m-info"><div class="m-t">TY-2234 張家豪</div><div class="m-d">3.5噸常溫 ・ 蘆竹DC</div></div><div class="m-right"><div class="m-v n-b">裝貨中</div><div class="m-s">裝載 60%</div></div></div>
+  <div class="m-item"><div class="m-ic">🚛</div><div class="m-info"><div class="m-t">TY-0093 李明哲</div><div class="m-d">5噸低溫 ・ 國3龍潭</div></div><div class="m-right"><div class="m-v n-b">行駛中</div><div class="m-s">裝載 91%</div></div></div>
+  <div class="m-item"><div class="m-ic">🚛</div><div class="m-info"><div class="m-t">TY-1578 吳承翰</div><div class="m-d">3.5噸常溫 ・ 中壢DC</div></div><div class="m-right"><div class="m-v n-y">卸貨中</div><div class="m-s">裝載 15%</div></div></div>
+  <div class="m-item" style="opacity:.5"><div class="m-ic">🔧</div><div class="m-info"><div class="m-t">TY-3301 黃俊傑</div><div class="m-d">5噸常溫</div></div><div class="m-right"><div class="m-v n-r">維修</div><div class="m-s">—</div></div></div>
+</div>
+</div>
+
+<!-- ========== TAB 3: 庫存 ========== -->
+<div class="pg" id="pg-dc">
+<div class="sec">🏭 DC 庫存 <span class="tag tr">1座不足</span></div>
+<div class="dc" style="border-color:var(--r)"><div class="dc-bg" style="background:var(--rd);color:var(--r)">⚠缺貨</div>
+  <div class="dc-n">🏭 蘆竹DC</div><div class="dc-loc">桃園市蘆竹區</div>
+  <div class="dc-si"><div><span>節慶禮盒</span><b style="color:var(--r)">12箱</b></div><div><span>飲料箱</span><b>340</b></div><div><span>鮮食箱</span><b>88</b></div><div><span>日用品</span><b>205</b></div></div>
+</div>
+<div class="dc"><div class="dc-bg" style="background:var(--gd);color:var(--g)">✓正常</div>
+  <div class="dc-n">🏭 中壢DC</div><div class="dc-loc">桃園市中壢區</div>
+  <div class="dc-si"><div><span>節慶禮盒</span><b style="color:var(--g)">45箱</b></div><div><span>飲料箱</span><b>520</b></div><div><span>鮮食箱</span><b>150</b></div><div><span>日用品</span><b>310</b></div></div>
+</div>
+<div class="dc"><div class="dc-bg" style="background:var(--gd);color:var(--g)">✓正常</div>
+  <div class="dc-n">🏭 苗栗DC</div><div class="dc-loc">苗栗縣頭份市</div>
+  <div class="dc-si"><div><span>節慶禮盒</span><b style="color:var(--g)">30箱</b></div><div><span>飲料箱</span><b>280</b></div><div><span>鮮食箱</span><b>95</b></div><div><span>日用品</span><b>180</b></div></div>
+</div>
+<div class="dc"><div class="dc-bg" style="background:var(--gd);color:var(--g)">✓正常</div>
+  <div class="dc-n">🏭 三峽DC</div><div class="dc-loc">新北市三峽區</div>
+  <div class="dc-si"><div><span>節慶禮盒</span><b>22箱</b></div><div><span>飲料箱</span><b>410</b></div><div><span>鮮食箱</span><b style="color:var(--y)">38</b></div><div><span>日用品</span><b>265</b></div></div>
+</div>
+</div>
+
+<!-- ========== TAB 4: YOLO ========== -->
+<div class="pg" id="pg-yolo">
+<div class="sec">📷 YOLO 辨識</div>
+<div class="card mb12">
+  <div class="card-h"><i class="i-g"></i>TY-0387 辨識結果</div>
+  <div class="card-b">
+    <div style="background:var(--c1);border-radius:var(--R2);padding:16px;text-align:center;margin-bottom:12px;font-size:40px">🚛<div style="font-size:10px;color:var(--w2);margin-top:4px">車廂即時影像 — YOLO運行中</div></div>
+    <div class="ym"><div class="ym-l"><span>裝載率</span><b style="color:var(--g)">42%</b></div><div class="bar-w"><div class="bar-f" style="width:42%;background:var(--g)"></div></div></div>
+    <div class="ym"><div class="ym-l"><span>剩餘空間</span><b style="color:var(--b)">58%</b></div><div class="bar-w"><div class="bar-f" style="width:58%;background:var(--b)"></div></div></div>
+    <div class="g2 mb10" style="margin-top:12px">
+      <div class="ri"><div class="l">可放棧板</div><div class="v n-g">4板</div></div>
+      <div class="ri"><div class="l">物流籃</div><div class="v n-g">12籃</div></div>
+    </div>
+    <div class="g2">
+      <div class="ri"><div class="l">貨物辨識</div><div class="v">飲料箱×8</div></div>
+      <div class="ri"><div class="l">車廂溫度</div><div class="v">24°C 常溫</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-h"><i class="i-y"></i>辨識時間軸</div>
+  <div class="card-b">
+    <div class="row"><span class="k">🟢 發車前</span><span class="v">建立裝載率/貨品分佈</span></div>
+    <div class="row"><span class="k">🟡 卸貨後</span><span class="v">掃描更新/釋放空間</span></div>
+    <div class="row"><span class="k">🔵 回程前</span><span class="v">判斷空間/觸發媒合</span></div>
+  </div>
+</div>
+</div>
+
+<!-- ========== TAB 5: 更多 ========== -->
+<div class="pg" id="pg-more">
+<div class="sec">⚙️ 更多功能</div>
+
+<div class="card mb12">
+  <div class="card-h"><i class="i-b"></i>路線規劃引擎</div>
+  <div class="card-b">
+    <div class="drv-rte" style="margin-bottom:0">
+      <div class="ps"><div class="pd">1</div><div class="pi"><div class="nm">📍 苗栗DC 出發</div><div class="tm">10:00 ・ 裝載42%</div></div></div>
+      <div class="ps"><div class="pd">2</div><div class="pi"><div class="nm">📦 中壢DC 裝貨</div><div class="tm">10:48 ・ 62km</div></div></div>
+      <div class="ps"><div class="pd">3</div><div class="pi"><div class="nm">🏭 蘆竹DC 卸貨</div><div class="tm">11:10 ・ 18km</div></div></div>
+      <div class="ps"><div class="pd">4</div><div class="pi"><div class="nm">📦 三峽DC 裝貨</div><div class="tm">11:45 ・ 38km</div></div></div>
+      <div class="ps"><div class="pd">5</div><div class="pi"><div class="nm">🏠 苗栗DC 返回</div><div class="tm">12:43 ・ 72km</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb12">
+  <div class="card-h"><i class="i-y"></i>成本分析</div>
+  <div class="card-b">
+    <div class="g2 mb10">
+      <div style="background:var(--rd);border-radius:var(--R2);padding:12px;text-align:center"><div style="font-size:9px;color:var(--r);margin-bottom:4px">❌ 傳統</div><div style="font-size:22px;font-weight:900;color:var(--r)">$12,600</div><div style="font-size:9px;color:var(--w3)">3車×6趟</div></div>
+      <div style="background:var(--gd);border-radius:var(--R2);padding:12px;text-align:center"><div style="font-size:9px;color:var(--g);margin-bottom:4px">✅ 媒合</div><div style="font-size:22px;font-weight:900;color:var(--g)">$4,200</div><div style="font-size:9px;color:var(--w3)">1車多點</div></div>
+    </div>
+    <div class="g3">
+      <div class="ri"><div class="l">月省車次</div><div class="v n-g">142</div></div>
+      <div class="ri"><div class="l">月省成本</div><div class="v n-g">$287K</div></div>
+      <div class="ri"><div class="l">碳排減</div><div class="v n-b">4.2噸</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><i class="i-g"></i>系統狀態</div>
+  <div class="card-b">
+    <div class="row"><span class="k">Google Maps</span><span class="v n-g">🟢 連線</span></div>
+    <div class="row"><span class="k">YOLO引擎</span><span class="v n-g">🟢 運行</span></div>
+    <div class="row"><span class="k">IoT感測</span><span class="v n-g">🟢 47/52</span></div>
+    <div class="row"><span class="k">司機APP</span><span class="v n-g">🟢 正常</span></div>
+    <div class="row"><span class="k">資料庫</span><span class="v n-g">🟢 12ms</span></div>
+  </div>
+</div>
+</div>
+
+</div><!-- pages -->
+
+<!-- TABS -->
+<div id="tabs">
+  <div class="tab on" onclick="goTab('dispatch')"><div class="ti">📊</div><div class="tl">調度</div><div class="dot" id="tabDot"></div></div>
+  <div class="tab" onclick="goTab('truck')"><div class="ti">🚛</div><div class="tl">車輛</div></div>
+  <div class="tab" onclick="goTab('dc')"><div class="ti">🏭</div><div class="tl">庫存</div></div>
+  <div class="tab" onclick="goTab('yolo')"><div class="ti">📷</div><div class="tl">YOLO</div></div>
+  <div class="tab" onclick="goTab('more')"><div class="ti">⚙️</div><div class="tl">更多</div></div>
+</div>
+</div>
+
+<script>
+const titles={dispatch:'即時調度',truck:'車輛監控',dc:'DC庫存',yolo:'YOLO辨識',more:'更多功能'};
+function goTab(t){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));
+  document.querySelector(`.tab[onclick="goTab('${t}')"]`).classList.add('on');
+  document.querySelectorAll('.pg').forEach(e=>e.classList.remove('on'));
+  document.getElementById('pg-'+t).classList.add('on');
+  document.getElementById('hTitle').textContent=titles[t];
+}
+
+// Match flow
+const D=ms=>new Promise(r=>setTimeout(r,ms));
+const pb_=p=>{document.getElementById('pb').style.width=p+'%'};
+const sI=el=>{setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),100)};
+
+async function runMatch(){
+  const b=document.getElementById('mb');b.disabled=true;b.textContent='媒合中...';pb_(15);
+  const fl=document.getElementById('fl');fl.classList.add('on');sI(fl);
+  await D(500);fa('f1','掃描...');pb_(25);
+  await D(900);fd('f1','3台候選');pb_(32);
+  await D(300);fa('f2','辨識...');pb_(42);
+  await D(1000);fd('f2','空間充足');pb_(52);
+  await D(300);fa('f3','計算...');pb_(58);
+  await D(900);fd('f3','15:20<16:00✓');pb_(62);
+  await D(300);fa('f4','檢核...');pb_(68);
+  await D(400);const cn=document.getElementById('cn');cn.classList.add('on');sI(cn);
+  await D(350);ck('c1');await D(600);ok2('c1');pb_(72);
+  await D(200);ck('c2');await D(600);ok2('c2');pb_(76);
+  await D(200);ck('c3');await D(600);ok2('c3');pb_(80);
+  await D(200);ck('c4');await D(600);ok2('c4');pb_(85);
+  await D(300);fd('f4','全通過✓');
+  await D(400);document.getElementById('rp').classList.add('on');sI(document.getElementById('rp'));pb_(90);b.textContent='✅ 完成';
+  await D(500);ns('n1');await D(350);ns('n2');await D(350);ns('n3');await D(350);document.getElementById('n4').classList.add('d2');pb_(93);
+}
+async function pushDrv(){
+  const b=document.getElementById('pb2');b.disabled=true;b.textContent='下發中...';
+  await D(600);document.getElementById('dp').classList.add('on');sI(document.getElementById('dp'));pb_(96);b.textContent='✅ 已下發';
+}
+async function acceptT(){
+  document.getElementById('da').innerHTML='<div style="width:100%;text-align:center;padding:12px;background:var(--g);border-radius:var(--R2);font-weight:700;font-size:13px;color:#fff">✅ 已接受！導航啟動</div>';
+  await D(800);document.getElementById('fp').classList.add('on');sI(document.getElementById('fp'));pb_(100);
+  document.getElementById('ps').textContent='0';
+  const dot=document.getElementById('tabDot');if(dot)dot.remove();
+}
+function resetD(){
+  ['fl','cn','rp','dp','fp'].forEach(i=>document.getElementById(i).classList.remove('on'));
+  for(let i=1;i<=4;i++){const e=document.getElementById('f'+i);e.classList.remove('a','d');e.querySelector('.fv').textContent='等待'}
+  for(let i=1;i<=4;i++)document.getElementById('c'+i).classList.remove('ck','ok');
+  for(let i=1;i<=4;i++)document.getElementById('n'+i).classList.remove('a2','d2');
+  document.getElementById('mb').disabled=false;document.getElementById('mb').textContent='🔍 啟動 AI 智慧媒合';
+  document.getElementById('pb2').disabled=false;document.getElementById('pb2').textContent='📱 下發任務給司機';
+  document.getElementById('da').innerHTML='<button class="da yes" onclick="acceptT()">✓ 接受任務</button><button class="da no">✗ 拒絕</button>';
+  document.getElementById('ps').textContent='1';pb_(0);goTab('dispatch');
+}
+function fa(id,t){const e=document.getElementById(id);e.classList.add('a');e.querySelector('.fv').textContent=t}
+function fd(id,t){const e=document.getElementById(id);e.classList.remove('a');e.classList.add('d');e.querySelector('.fv').textContent=t}
+function ck(id){document.getElementById(id).classList.add('ck')}
+function ok2(id){const e=document.getElementById(id);e.classList.remove('ck');e.classList.add('ok')}
+function ns(id){const e=document.getElementById(id);e.classList.add('a2');setTimeout(()=>{e.classList.remove('a2');e.classList.add('d2')},300)}
+</script>
+</body>
+</html>
